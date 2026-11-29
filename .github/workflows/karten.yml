@@ -5,6 +5,8 @@
 # - Push auf main:     Release "karten-latest" (Vorabversion, wird bei jedem Push ersetzt)
 # - Pull Request:      nur bauen; Sammelbögen (multi) + fix-TODO.md als Artefakt zum Ansehen
 # - manuell:           auf main wie Push auf main, sonst wie Pull Request
+# - repository_dispatch (training1-release): von 4diac_training1 nach jedem
+#                      Release; baut mit dem Release-Tag und ersetzt karten-latest
 #
 # Die generierten Karten werden NICHT ins Repository committet (output/ steht in .gitignore).
 
@@ -17,6 +19,8 @@ on:
     types: [published]
   pull_request:
   workflow_dispatch:
+  repository_dispatch:
+    types: [training1-release]
 
 permissions:
   contents: write
@@ -27,7 +31,7 @@ concurrency:
 
 env:
   # Quellen der Übungen und des SVG-Renderers (Nachbar-Checkouts wie lokal)
-  TRAINING1_REF: main
+  TRAINING1_REF: ${{ github.event.client_payload.tag || 'main' }}
   SVG_TOOL_REF: main
 
 jobs:
@@ -107,7 +111,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         working-directory: dist
         run: |
-          notes="Automatisch erzeugt aus ${GITHUB_SHA::7}. Quell-Commits siehe QUELLEN.txt."
+          notes="Automatisch erzeugt aus ${GITHUB_SHA::7}, 4diac_training1 ${TRAINING1_REF}. Quell-Commits siehe QUELLEN.txt."
           gh release delete karten-latest -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create karten-latest -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Karten (aktueller Stand main)" --notes "$notes" *
