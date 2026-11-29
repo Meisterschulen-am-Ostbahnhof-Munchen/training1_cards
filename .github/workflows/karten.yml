@@ -76,6 +76,7 @@ jobs:
           for d in output/*/; do
             name=$(basename "$d")
             (cd output && zip -qr "../../dist/karten-${name}.zip" "$name")
+            (cd output && zip -qr "../../dist/karten-${name}-single.zip" "$name/single")
             cp "$d"multi/*.pdf ../dist/
           done
           cp fix-TODO.md ../dist/
